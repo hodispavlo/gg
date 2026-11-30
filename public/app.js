@@ -89,40 +89,8 @@ function applyBotTrackingLink() {
   }
 }
 
-function pixelEvent(name, params) {
-  if (typeof fbq !== "function") return;
-  try {
-    fbq("trackCustom", name, params || {});
-  } catch {}
-}
-
-function bindCtaPixel() {
-  const cta = document.querySelector("a.cta");
-  if (!cta) return;
-  cta.addEventListener(
-    "click",
-    () => {
-      pixelEvent("TelegramClick");
-    },
-    true
-  );
-}
-
-function reportPageTiming() {
-  window.addEventListener("load", () => {
-    const nav = performance.getEntriesByType("navigation")[0];
-    if (!nav) return;
-    const loadMs = Math.round(nav.loadEventEnd);
-    const ttfbMs = Math.round(nav.responseStart);
-    if (!loadMs && !ttfbMs) return;
-    pixelEvent("PageTiming", { load_ms: loadMs, ttfb_ms: ttfbMs });
-  });
-}
-
 applyLanguage(readStoredLanguage());
 applyBotTrackingLink();
-bindCtaPixel();
-reportPageTiming();
 
 document.querySelectorAll("[data-lang]").forEach((button) => {
   button.addEventListener("click", () => {
