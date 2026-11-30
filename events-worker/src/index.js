@@ -3,7 +3,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.shivaplay.club",
 ]);
 
-const EVENTS = new Set(["page_view", "telegram_click", "page_timing"]);
+const EVENTS = new Set(["visit", "telegram_click", "page_view", "page_timing"]);
+const SESSION_TTL = 60 * 60 * 24;
 
 function corsHeaders(origin) {
   const allow = ALLOWED_ORIGINS.has(origin) ? origin : "https://shivaplay.club";
@@ -17,6 +18,79 @@ function corsHeaders(origin) {
 
 function clip(value, max) {
   return String(value || "").slice(0, max);
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function formatCard(state) {
+  const title = state.clicked ? "SHIVA · визит + кнопка" : "SHIVA · визит";
+  const lines = [`<b>${title}</b>`, `id: <code>${escapeHtml(state.visitor || "—")}</code>`];
+  if (state.lang) lines.push(`язык: ${escapeHtml(state.lang)}`);
+  if (state.loadMs != null) lines.push(`загрузка: ${state.loadMs} мс`);
+  lines.push(state.clicked ? "кнопка: нажал" : "кнопка: нет");
+  return lines.join("\n");
+}
+
+async function telegram(env, method, payload) {
+  const response = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  return { ok: response.ok && data.ok, data };
+}
+
+async function upsertSession(env, key, patch) {
+  const prev = (await env.SESSIONS.get(key, "json")) || {};
+  const next = {
+    visitor: patch.visitor || prev.visitor || "",
+    lang: patch.lang || prev.lang || "",
+    loadMs: patch.loadMs != null ? patch.loadMs : prev.loadMs ?? null,
+    clicked: Boolean(prev.clicked || patch.clicked),
+    message_id: prev.message_id || null,
+  };
+  const text = formatCard(next);
+
+  if (next.message_id) {
+    const edited = await telegram(env, "editMessageText", {
+      chat_id: env.TELEGRAM_CHAT_ID,
+      message_id: next.message_id,
+      text,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    });
+    if (!edited.ok) {
+      const description = String(edited.data?.description || "");
+      if (!description.includes("message is not modified")) {
+        const sent = await telegram(env, "sendMessage", {
+          chat_id: env.TELEGRAM_CHAT_ID,
+          text,
+          parse_mode: "HTML",
+          disable_web_page_preview: true,
+        });
+        if (!sent.ok) return false;
+        next.message_id = sent.data.result.message_id;
+      }
+    }
+  } else {
+    const sent = await telegram(env, "sendMessage", {
+      chat_id: env.TELEGRAM_CHAT_ID,
+      text,
+      parse_mode: "HTML",
+      disable_web_page_preview: true,
+    });
+    if (!sent.ok) return false;
+    next.message_id = sent.data.result.message_id;
+  }
+
+  await env.SESSIONS.put(key, JSON.stringify(next), { expirationTtl: SESSION_TTL });
+  return true;
 }
 
 export default {
@@ -47,27 +121,22 @@ export default {
     }
 
     const visitor = clip(body.visitor_id, 64);
+    const session = clip(body.session_id, 64) || visitor;
+    if (!session) {
+      return new Response("session", { status: 400, headers });
+    }
+
     const lang = clip(body.lang, 8);
     const load = Number(body.load_ms);
     const loadMs = Number.isFinite(load) ? Math.max(0, Math.round(load)) : null;
+    const patch = { visitor, lang };
 
-    const lines = [event, `id ${visitor || "—"}`];
-    if (lang) lines.push(`lang ${lang}`);
-    if (event === "page_timing" && loadMs != null) lines.push(`load ${loadMs} ms`);
-
-    const tg = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text: lines.join("\n"),
-        disable_web_page_preview: true,
-      }),
-    });
-
-    if (!tg.ok) {
-      return new Response("tg", { status: 502, headers });
+    if (event === "visit" || event === "page_timing" || event === "page_view") {
+      if (loadMs != null) patch.loadMs = loadMs;
     }
-    return new Response(null, { status: 204, headers });
+    if (event === "telegram_click") patch.clicked = true;
+
+    const ok = await upsertSession(env, `s:${session}`, patch);
+    return new Response(null, { status: ok ? 204 : 502, headers });
   },
 };

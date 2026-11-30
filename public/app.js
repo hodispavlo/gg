@@ -94,6 +94,7 @@ applyBotTrackingLink();
 
 const EVENTS_URL = "https://shiva-events.shivapoker.workers.dev";
 const VISITOR_KEY = "shiva.vid";
+const SESSION_KEY = "shiva.sid";
 
 function visitorId() {
   try {
@@ -107,10 +108,23 @@ function visitorId() {
   }
 }
 
+function sessionId() {
+  try {
+    let id = sessionStorage.getItem(SESSION_KEY);
+    if (id) return id;
+    id = crypto.randomUUID();
+    sessionStorage.setItem(SESSION_KEY, id);
+    return id;
+  } catch {
+    return visitorId();
+  }
+}
+
 function reportEvent(event, extra) {
   const payload = JSON.stringify({
     event,
     visitor_id: visitorId(),
+    session_id: sessionId(),
     lang: document.documentElement.lang || "",
     ...(extra || {}),
   });
@@ -121,20 +135,18 @@ function reportEvent(event, extra) {
   }
 }
 
-reportEvent("page_view");
-
 document.querySelector("a.cta")?.addEventListener("click", () => {
   reportEvent("telegram_click");
 });
 
-function reportTiming() {
+function reportVisit() {
   const nav = performance.getEntriesByType("navigation")[0];
   const loadMs = nav ? nav.duration : performance.now();
-  reportEvent("page_timing", { load_ms: Math.round(loadMs) });
+  reportEvent("visit", { load_ms: Math.round(loadMs) });
 }
 
-if (document.readyState === "complete") reportTiming();
-else window.addEventListener("load", reportTiming);
+if (document.readyState === "complete") reportVisit();
+else window.addEventListener("load", reportVisit);
 
 document.querySelectorAll("[data-lang]").forEach((button) => {
   button.addEventListener("click", () => {
