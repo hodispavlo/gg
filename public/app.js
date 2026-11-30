@@ -92,6 +92,50 @@ function applyBotTrackingLink() {
 applyLanguage(readStoredLanguage());
 applyBotTrackingLink();
 
+const EVENTS_URL = "https://shiva-events.shivapoker.workers.dev";
+const VISITOR_KEY = "shiva.vid";
+
+function visitorId() {
+  try {
+    let id = localStorage.getItem(VISITOR_KEY);
+    if (id) return id;
+    id = crypto.randomUUID();
+    localStorage.setItem(VISITOR_KEY, id);
+    return id;
+  } catch {
+    return "";
+  }
+}
+
+function reportEvent(event, extra) {
+  const payload = JSON.stringify({
+    event,
+    visitor_id: visitorId(),
+    lang: document.documentElement.lang || "",
+    ...(extra || {}),
+  });
+  try {
+    navigator.sendBeacon(EVENTS_URL, payload);
+  } catch {
+    fetch(EVENTS_URL, { method: "POST", body: payload, keepalive: true, mode: "cors" }).catch(() => {});
+  }
+}
+
+reportEvent("page_view");
+
+document.querySelector("a.cta")?.addEventListener("click", () => {
+  reportEvent("telegram_click");
+});
+
+function reportTiming() {
+  const nav = performance.getEntriesByType("navigation")[0];
+  const loadMs = nav ? nav.duration : performance.now();
+  reportEvent("page_timing", { load_ms: Math.round(loadMs) });
+}
+
+if (document.readyState === "complete") reportTiming();
+else window.addEventListener("load", reportTiming);
+
 document.querySelectorAll("[data-lang]").forEach((button) => {
   button.addEventListener("click", () => {
     applyLanguage(button.dataset.lang);

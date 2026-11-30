@@ -3,3 +3,6 @@
 **/.DS_Store
 *.pyc
 __pycache__/
+events-worker/.dev.vars
+events-worker/.wrangler/
+events-worker/node_modules/
