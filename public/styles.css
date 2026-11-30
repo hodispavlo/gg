@@ -19,8 +19,10 @@
 .faq{overflow-anchor:none}
 .panel details{border-top:1px solid #ffffff14;padding:10px 0;overflow-anchor:none}
 .panel details:last-of-type{border-bottom:1px solid #ffffff14}
-.panel summary{cursor:pointer;font-size:16px;display:block;overflow-anchor:none}
+.panel summary{cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-anchor:none}
 .panel summary::-webkit-details-marker{display:none}
+.panel summary::after{content:"";flex-shrink:0;width:8px;height:8px;border-right:2px solid var(--mint);border-bottom:2px solid var(--mint);transform:rotate(45deg);transition:transform .15s}
+.panel details[open] summary::after{transform:rotate(-135deg)}
 .panel details p{margin:8px 0 0;color:#c5ccc8;line-height:1.45;font-size:15px;overflow-anchor:none}
 .help{display:grid;gap:12px;justify-items:start}
 .help[hidden]{display:none}
