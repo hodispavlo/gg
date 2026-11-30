@@ -3,30 +3,78 @@ const copy = {
     eyebrow: "ЗАКРЫТЫЙ ПОКЕРНЫЙ КЛУБ",
     heading: "Играете в покер?",
     invite: "Присоединяйтесь к нам.",
-    perk1: "Оплата так, как удобно — криптовалюта или карта",
-    perk2: "Мгновенное пополнение и вывод средств",
-    perk3: "Турниры, джекпоты и розыгрыши для участников",
-    cta: "Присоединиться к клубу",
-    caption: "Откроется Telegram-бот",
+    perk1: "Рейкбек до 40%",
+    perk2: "Депозит и вывод от $10 — крипта и карта",
+    perk3: "Оплата криптой или картой",
+    cta: "Получить ID клуба в Telegram",
+    caption: "Бот выдаст ID клуба и ссылку на ClubGG",
+    stepsTitle: "3 шага, около 3 минут",
+    step1: "Бот выдаёт ID клуба",
+    step2: "Ставите ClubGG",
+    step3: "Вступаете и подтверждаете GG ID в боте",
+    trustTitle: "Как это работает",
+    trust: "Поддержка 24/7 — в Telegram-боте после Start.",
+    faq1q: "Зачем Telegram?",
+    faq1a: "Через бота вы получаете ID клуба и закрепление. Без бота игрок не привяжется к клубу.",
+    faq2q: "Что такое ClubGG?",
+    faq2a: "Приложение, в котором идёт игра. Ссылку и ID выдаёт бот — не ищите клуб вручную.",
+    faq3q: "Как пополнить и вывести?",
+    faq3a: "Крипта и карта. Депозит и вывод от $10. Точные шаги покажет бот.",
+    faq4q: "Сколько ждать одобрения?",
+    faq4a: "После Start бот ведёт по шагам. Срок подтверждения GG ID смотрите в боте — на ленде его нет.",
+    helpTitle: "Telegram не открылся?",
+    retry: "Попробовать ещё раз",
+    install: "Установить Telegram",
+    age: "18+",
+    rulesLink: "Правила",
+    rules: "Играть можно с 18 лет. Это закрытый клуб, не сайт казино. Регистрация и ID — только через Telegram-бота по кнопке на этой странице.",
+    hintTitle: "Нажмите ⋯ → Открыть в браузере",
+    hintSub: "Так Telegram откроется надёжнее. Код с рекламы не пропадёт.",
+    hintAnyway: "Всё равно открыть",
     title: "SHIVA POKER — закрытый покерный клуб",
-    descriptionMeta: "Оплата криптовалютой или картой, мгновенные выплаты, турниры и джекпоты. SHIVA POKER.",
+    descriptionMeta: "Рейкбек до 40%. Депозит и вывод от $10, крипта и карта. SHIVA POKER.",
   },
   uk: {
     eyebrow: "ЗАКРИТИЙ ПОКЕРНИЙ КЛУБ",
     heading: "Граєте в покер?",
     invite: "Приєднуйтеся до нас.",
-    perk1: "Оплата так, як зручно — криптовалюта або картка",
-    perk2: "Миттєве поповнення та виведення коштів",
-    perk3: "Турніри, джекпоти та розіграші для учасників",
-    cta: "Приєднатися до клубу",
-    caption: "Відкриється Telegram-бот",
+    perk1: "Рейкбек до 40%",
+    perk2: "Депозит і виведення від $10 — крипта і картка",
+    perk3: "Оплата криптою або карткою",
+    cta: "Отримати ID клубу в Telegram",
+    caption: "Бот видасть ID клубу і посилання на ClubGG",
+    stepsTitle: "3 кроки, близько 3 хвилин",
+    step1: "Бот видає ID клубу",
+    step2: "Встановлюєте ClubGG",
+    step3: "Вступаєте і підтверджуєте GG ID в боті",
+    trustTitle: "Як це працює",
+    trust: "Підтримка 24/7 — в Telegram-боті після Start.",
+    faq1q: "Навіщо Telegram?",
+    faq1a: "Через бота ви отримуєте ID клубу і закріплення. Без бота гравець не прив'яжеться до клубу.",
+    faq2q: "Що таке ClubGG?",
+    faq2a: "Додаток, в якому йде гра. Посилання і ID видає бот — не шукайте клуб вручну.",
+    faq3q: "Як поповнити і вивести?",
+    faq3a: "Крипта і картка. Депозит і виведення від $10. Точні кроки покаже бот.",
+    faq4q: "Скільки чекати схвалення?",
+    faq4a: "Після Start бот веде по кроках. Строк підтвердження GG ID дивіться в боті — на ленді його немає.",
+    helpTitle: "Telegram не відкрився?",
+    retry: "Спробувати ще раз",
+    install: "Встановити Telegram",
+    age: "18+",
+    rulesLink: "Правила",
+    rules: "Грати можна з 18 років. Це закритий клуб, не сайт казино. Реєстрація і ID — тільки через Telegram-бота кнопкою на цій сторінці.",
+    hintTitle: "Натисніть ⋯ → Відкрити в браузері",
+    hintSub: "Так Telegram відкриється надійніше. Код з реклами не пропаде.",
+    hintAnyway: "Все одно відкрити",
     title: "SHIVA POKER — закритий покерний клуб",
-    descriptionMeta: "Оплата криптовалютою або карткою, миттєві виплати, турніри та джекпоти. SHIVA POKER.",
+    descriptionMeta: "Рейкбек до 40%. Депозит і виведення від $10, крипта і картка. SHIVA POKER.",
   },
 };
 
 const STORAGE_KEY = "shiva.locale";
 const LEGACY_KEY = "shiva-language";
+const CLICK_KEY = "shiva.clickHref";
+const CLICK_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 function readStoredLanguage() {
   try {
@@ -73,24 +121,64 @@ const TRACK_PARAMS = [
   "ttclid",
 ];
 
-function applyBotTrackingLink() {
-  const cta = document.querySelector("a.cta");
-  if (!cta) return;
+function currentTrackerHref() {
+  const dest = new URL(BOT_TRACK_URL);
+  const src = new URLSearchParams(window.location.search);
+  TRACK_PARAMS.forEach((key) => {
+    const value = src.get(key);
+    if (value) dest.searchParams.set(key, value);
+  });
+  return dest.toString();
+}
+
+function isTrackerHref(href) {
   try {
-    const dest = new URL(BOT_TRACK_URL);
-    const src = new URLSearchParams(window.location.search);
-    TRACK_PARAMS.forEach((key) => {
-      const value = src.get(key);
-      if (value) dest.searchParams.set(key, value);
-    });
-    cta.setAttribute("href", dest.toString());
+    const url = new URL(href, window.location.origin);
+    const track = new URL(BOT_TRACK_URL);
+    return url.origin === track.origin && url.pathname === track.pathname;
   } catch {
-    cta.setAttribute("href", BOT_TRACK_URL);
+    return false;
   }
+}
+
+function applyBotTrackingLink() {
+  const href = currentTrackerHref();
+  document.querySelectorAll("a.js-bot-link").forEach((link) => {
+    link.setAttribute("href", href);
+  });
+}
+
+function rememberClickHref(href) {
+  if (!isTrackerHref(href)) return;
+  try {
+    localStorage.setItem(CLICK_KEY, JSON.stringify({ href, exp: Date.now() + CLICK_TTL_MS }));
+  } catch {}
+}
+
+function readRememberedHref() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLICK_KEY) || "");
+    if (saved && saved.exp > Date.now() && isTrackerHref(saved.href)) return saved.href;
+  } catch {}
+  return "";
+}
+
+function telegramStoreUrl() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "https://apps.apple.com/app/telegram-messenger/id686449807";
+  if (/Android/i.test(ua)) return "https://play.google.com/store/apps/details?id=org.telegram.messenger";
+  return "https://telegram.org/dl";
+}
+
+function isInAppBrowser() {
+  return /FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent || "");
 }
 
 applyLanguage(readStoredLanguage());
 applyBotTrackingLink();
+
+const storeLink = document.querySelector(".js-store-link");
+if (storeLink) storeLink.setAttribute("href", telegramStoreUrl());
 
 const EVENTS_URL = "https://shiva-events.shivapoker.workers.dev";
 const VISITOR_KEY = "shiva.vid";
@@ -129,15 +217,17 @@ function reportEvent(event, extra) {
     ...(extra || {}),
   });
   try {
-    navigator.sendBeacon(EVENTS_URL, payload);
-  } catch {
-    fetch(EVENTS_URL, { method: "POST", body: payload, keepalive: true, mode: "cors" }).catch(() => {});
-  }
+    if (navigator.sendBeacon && navigator.sendBeacon(EVENTS_URL, payload)) return;
+  } catch {}
+  fetch(EVENTS_URL, { method: "POST", body: payload, keepalive: true, mode: "cors" }).catch(() => {});
 }
 
-document.querySelector("a.cta")?.addEventListener("click", () => {
+let ctaClickReported = false;
+function reportCtaClick() {
+  if (ctaClickReported) return;
+  ctaClickReported = true;
   reportEvent("telegram_click", { click_ms: Math.max(0, Math.round(performance.now())) });
-});
+}
 
 function reportVisit() {
   const nav = performance.getEntriesByType("navigation")[0];
@@ -154,3 +244,57 @@ document.querySelectorAll("[data-lang]").forEach((button) => {
     persistLanguage(button.dataset.lang === "ua" ? "uk" : button.dataset.lang);
   });
 });
+
+const hint = document.getElementById("inapp-hint");
+const help = document.getElementById("telegram-help");
+const retryLink = document.querySelector("a.js-retry-link");
+let helpTimer = 0;
+
+function showHelp() {
+  if (!help) return;
+  if (retryLink) retryLink.setAttribute("href", readRememberedHref() || currentTrackerHref());
+  help.hidden = false;
+}
+
+function armHelpTimer() {
+  window.clearTimeout(helpTimer);
+  helpTimer = window.setTimeout(() => {
+    if (document.visibilityState === "visible") showHelp();
+  }, 2000);
+}
+
+function showHint() {
+  if (hint) hint.hidden = false;
+}
+
+function hideHint() {
+  if (hint) hint.hidden = true;
+}
+
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a.js-bot-link, a.js-retry-link");
+  if (!link) return;
+  const href = link.getAttribute("href") || "";
+  if (!isTrackerHref(href)) {
+    event.preventDefault();
+    return;
+  }
+  rememberClickHref(href);
+  reportCtaClick();
+  armHelpTimer();
+  if (link.classList.contains("js-retry-link")) return;
+  if (link.getAttribute("data-bypass-hint") === "1") {
+    hideHint();
+    return;
+  }
+  if (isInAppBrowser()) {
+    event.preventDefault();
+    showHint();
+  }
+});
+
+if (hint) {
+  hint.addEventListener("click", (event) => {
+    if (event.target === hint) hideHint();
+  });
+}
