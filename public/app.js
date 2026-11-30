@@ -8,9 +8,9 @@ const copy = {
     perk3: "Оплата криптой или картой",
     cta: "Получить ID клуба в Telegram",
     caption: "Бот выдаст ID клуба и ссылку на ClubGG",
-    stepsTitle: "3 шага, около 3 минут",
+    stepsTitle: "Как войти в клуб",
     step1: "Бот выдаёт ID клуба",
-    step2: "Ставите ClubGG",
+    step2: "Устанавливаете приложение",
     step3: "Вступаете и подтверждаете GG ID в боте",
     trustTitle: "Как это работает",
     trust: "Поддержка 24/7 — в Telegram-боте после Start.",
@@ -40,9 +40,9 @@ const copy = {
     perk3: "Оплата криптою або карткою",
     cta: "Отримати ID клубу в Telegram",
     caption: "Бот видасть ID клубу і посилання на ClubGG",
-    stepsTitle: "3 кроки, близько 3 хвилин",
+    stepsTitle: "Як увійти в клуб",
     step1: "Бот видає ID клубу",
-    step2: "Встановлюєте ClubGG",
+    step2: "Встановлюєте додаток",
     step3: "Вступаєте і підтверджуєте GG ID в боті",
     trustTitle: "Як це працює",
     trust: "Підтримка 24/7 — в Telegram-боті після Start.",
@@ -164,6 +164,12 @@ function telegramStoreUrl() {
   return "https://telegram.org/dl";
 }
 
+function clubggStoreUrl() {
+  const ua = navigator.userAgent || "";
+  if (/Android/i.test(ua)) return "https://play.google.com/store/apps/details?id=com.nsus.clubgg";
+  return "https://apps.apple.com/app/clubgg-poker/id1529839330";
+}
+
 function isInAppBrowser() {
   return /FBAN|FBAV|FB_IAB|Instagram/i.test(navigator.userAgent || "");
 }
@@ -173,6 +179,9 @@ applyBotTrackingLink();
 
 const storeLink = document.querySelector(".js-store-link");
 if (storeLink) storeLink.setAttribute("href", telegramStoreUrl());
+document.querySelectorAll("a.js-clubgg-link").forEach((link) => {
+  link.setAttribute("href", clubggStoreUrl());
+});
 
 const EVENTS_URL = "https://shiva-events.shivapoker.workers.dev";
 const VISITOR_KEY = "shiva.vid";
