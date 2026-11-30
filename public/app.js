@@ -136,7 +136,7 @@ function reportEvent(event, extra) {
 }
 
 document.querySelector("a.cta")?.addEventListener("click", () => {
-  reportEvent("telegram_click");
+  reportEvent("telegram_click", { click_ms: Math.max(0, Math.round(performance.now())) });
 });
 
 function reportVisit() {

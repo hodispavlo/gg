@@ -27,12 +27,18 @@ function escapeHtml(value) {
     .replace(/>/g, "&gt;");
 }
 
+function formatDelay(ms) {
+  if (ms < 10000) return `${(ms / 1000).toFixed(1)} с`;
+  return `${Math.round(ms / 1000)} с`;
+}
+
 function formatCard(state) {
   const title = state.clicked ? "SHIVA · визит + кнопка" : "SHIVA · визит";
   const lines = [`<b>${title}</b>`, `id: <code>${escapeHtml(state.visitor || "—")}</code>`];
   if (state.lang) lines.push(`язык: ${escapeHtml(state.lang)}`);
   if (state.loadMs != null) lines.push(`загрузка: ${state.loadMs} мс`);
   lines.push(state.clicked ? "кнопка: нажал" : "кнопка: нет");
+  if (state.clickMs != null) lines.push(`до кнопки: ${formatDelay(state.clickMs)}`);
   return lines.join("\n");
 }
 
@@ -53,6 +59,7 @@ async function upsertSession(env, key, patch) {
     lang: patch.lang || prev.lang || "",
     loadMs: patch.loadMs != null ? patch.loadMs : prev.loadMs ?? null,
     clicked: Boolean(prev.clicked || patch.clicked),
+    clickMs: patch.clickMs != null ? patch.clickMs : prev.clickMs ?? null,
     message_id: prev.message_id || null,
   };
   const text = formatCard(next);
@@ -129,12 +136,17 @@ export default {
     const lang = clip(body.lang, 8);
     const load = Number(body.load_ms);
     const loadMs = Number.isFinite(load) ? Math.max(0, Math.round(load)) : null;
+    const click = Number(body.click_ms);
+    const clickMs = Number.isFinite(click) ? Math.max(0, Math.min(Math.round(click), 86400000)) : null;
     const patch = { visitor, lang };
 
     if (event === "visit" || event === "page_timing" || event === "page_view") {
       if (loadMs != null) patch.loadMs = loadMs;
     }
-    if (event === "telegram_click") patch.clicked = true;
+    if (event === "telegram_click") {
+      patch.clicked = true;
+      if (clickMs != null) patch.clickMs = clickMs;
+    }
 
     const ok = await upsertSession(env, `s:${session}`, patch);
     return new Response(null, { status: ok ? 204 : 502, headers });
