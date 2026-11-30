@@ -25,9 +25,6 @@ const copy = {
     helpTitle: "Telegram не открылся?",
     retry: "Попробовать ещё раз",
     install: "Установить Telegram",
-    age: "18+",
-    rulesLink: "Правила",
-    rules: "Играть можно с 18 лет. Это закрытый клуб, не сайт казино. Регистрация и ID — только через Telegram-бота по кнопке на этой странице.",
     hintTitle: "Нажмите ⋯ → Открыть в браузере",
     hintSub: "Так Telegram откроется надёжнее. Код с рекламы не пропадёт.",
     hintAnyway: "Всё равно открыть",
@@ -60,9 +57,6 @@ const copy = {
     helpTitle: "Telegram не відкрився?",
     retry: "Спробувати ще раз",
     install: "Встановити Telegram",
-    age: "18+",
-    rulesLink: "Правила",
-    rules: "Грати можна з 18 років. Це закритий клуб, не сайт казино. Реєстрація і ID — тільки через Telegram-бота кнопкою на цій сторінці.",
     hintTitle: "Натисніть ⋯ → Відкрити в браузері",
     hintSub: "Так Telegram відкриється надійніше. Код з реклами не пропаде.",
     hintAnyway: "Все одно відкрити",
@@ -298,3 +292,15 @@ if (hint) {
     if (event.target === hint) hideHint();
   });
 }
+
+document.querySelectorAll(".faq details").forEach((item) => {
+  const summary = item.querySelector("summary");
+  if (!summary) return;
+  summary.addEventListener("click", () => {
+    const before = item.getBoundingClientRect().top;
+    requestAnimationFrame(() => {
+      const after = item.getBoundingClientRect().top;
+      if (after !== before) window.scrollBy(0, after - before);
+    });
+  });
+});
