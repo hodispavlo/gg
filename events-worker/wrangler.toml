@@ -6,3 +6,8 @@ compatibility_date = "2026-11-30"
 binding = "SESSIONS"
 id = "481dcb7e0d294bdaae9f90244ce5082e"
 preview_id = "ff3f4a2886a74f6a90220670fe7f3314"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shiva-land"
+database_id = "1a209b89-90e8-484e-8e1b-b8123fb45d71"

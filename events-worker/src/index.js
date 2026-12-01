@@ -181,8 +181,157 @@ function applyPatch(state, event, patch, now) {
   return next;
 }
 
+function kyivYmd(ms) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Kyiv",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(ms));
+}
+
+function startOfKyivDay(ms = Date.now()) {
+  const ymd = kyivYmd(ms);
+  let lo = ms - 48 * 60 * 60 * 1000;
+  let hi = ms + 60 * 1000;
+  while (hi - lo > 500) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (kyivYmd(mid) < ymd) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
+function commandName(text) {
+  const raw = String(text || "").trim().split(/\s+/)[0].toLowerCase();
+  return raw.split("@")[0];
+}
+
+async function writeJournal(env, visitor, event, next, prevCount) {
+  if (!env.DB) return;
+  const last = next.visits[next.visits.length - 1];
+  if (!last) return;
+  try {
+    if (event === "telegram_click") {
+      const result = await env.DB.prepare(
+        `UPDATE visits SET clicked = 1, click_ms = COALESCE(?, click_ms)
+         WHERE id = (SELECT id FROM visits WHERE visitor = ? ORDER BY ts DESC LIMIT 1)`
+      )
+        .bind(last.clickMs ?? null, visitor)
+        .run();
+      if (!result.meta?.changes) {
+        await env.DB.prepare(
+          `INSERT INTO visits (visitor, ts, lang, load_ms, clicked, click_ms, is_revisit)
+           VALUES (?, ?, ?, ?, 1, ?, 0)`
+        )
+          .bind(visitor, last.at, next.lang || null, last.loadMs ?? null, last.clickMs ?? null)
+          .run();
+      }
+      return;
+    }
+    if (next.visits.length === prevCount) {
+      await env.DB.prepare(
+        `UPDATE visits SET load_ms = COALESCE(?, load_ms), lang = COALESCE(?, lang)
+         WHERE id = (SELECT id FROM visits WHERE visitor = ? ORDER BY ts DESC LIMIT 1)`
+      )
+        .bind(last.loadMs ?? null, next.lang || null, visitor)
+        .run();
+      return;
+    }
+    await env.DB.prepare(
+      `INSERT INTO visits (visitor, ts, lang, load_ms, clicked, click_ms, is_revisit)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(
+        visitor,
+        last.at,
+        next.lang || null,
+        last.loadMs ?? null,
+        last.clicked ? 1 : 0,
+        last.clickMs ?? null,
+        next.visits.length > 1 ? 1 : 0
+      )
+      .run();
+  } catch (err) {
+    console.log("journal", String(err));
+  }
+}
+
+function formatStats(title, row) {
+  const uniques = Number(row?.uniques || 0);
+  const visits = Number(row?.visits || 0);
+  const revisits = Number(row?.revisits || 0);
+  const clickers = Number(row?.clickers || 0);
+  const avgLoad = Number(row?.avg_load || 0);
+  const avgClick = Number(row?.avg_to_click || 0);
+  const rate = uniques ? Math.round((clickers / uniques) * 1000) / 10 : 0;
+  const loadText = avgLoad ? (avgLoad >= 1000 ? `${(avgLoad / 1000).toFixed(1)} с` : `${Math.round(avgLoad)} мс`) : "—";
+  const clickText = avgClick ? formatDelay(avgClick) : "—";
+  return [
+    `<b>${title}</b>`,
+    `уники: ${uniques}`,
+    `заходы: ${visits}`,
+    `перезаходы: ${revisits}`,
+    `нажали кнопку: ${clickers} (${rate}%)`,
+    `средняя загрузка: ${loadText}`,
+    `среднее до кнопки: ${clickText}`,
+  ].join("\n");
+}
+
+async function queryStats(env, start, end) {
+  return env.DB.prepare(
+    `SELECT
+        COUNT(DISTINCT visitor) AS uniques,
+        COUNT(*) AS visits,
+        COALESCE(SUM(is_revisit), 0) AS revisits,
+        COUNT(DISTINCT CASE WHEN clicked = 1 THEN visitor END) AS clickers,
+        AVG(CASE WHEN load_ms > 0 THEN load_ms END) AS avg_load,
+        AVG(CASE WHEN click_ms > 0 THEN click_ms END) AS avg_to_click
+      FROM visits
+      WHERE ts >= ? AND ts < ?`
+  )
+    .bind(start, end)
+    .first();
+}
+
+async function handleTelegram(env, update) {
+  const message = update.message || update.channel_post;
+  if (!message || !message.chat) return;
+  const command = commandName(message.text || message.caption || "");
+  if (!command.startsWith("/")) return;
+
+  let text = [
+    "<b>Команды ленда</b>",
+    "/today — сегодня (Киев)",
+    "/week — 7 дней",
+    "/stats — как /today",
+  ].join("\n");
+
+  if (command === "/today" || command === "/stats") {
+    const start = startOfKyivDay();
+    const end = startOfKyivDay(start + 36 * 60 * 60 * 1000);
+    const row = await queryStats(env, start, end);
+    text = formatStats("SHIVA · сегодня", row);
+  } else if (command === "/week") {
+    const end = startOfKyivDay(Date.now() + 36 * 60 * 60 * 1000);
+    const start = startOfKyivDay(end - 7 * 24 * 60 * 60 * 1000);
+    const row = await queryStats(env, start, end);
+    text = formatStats("SHIVA · 7 дней", row);
+  } else if (command !== "/start" && command !== "/help") {
+    return;
+  }
+
+  await telegram(env, "sendMessage", {
+    chat_id: message.chat.id,
+    text,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+  });
+}
+
 async function upsertVisitor(env, visitor, event, patch) {
   const prev = await readState(env, visitor);
+  const prevCount = prev.visits.length;
   const next = applyPatch(prev, event, patch, Date.now());
   const text = formatCard(next);
 
@@ -219,11 +368,27 @@ async function upsertVisitor(env, visitor, event, patch) {
   }
 
   await writeState(env, visitor, next);
+  await writeJournal(env, visitor, event, next, prevCount);
   return true;
 }
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === "POST" && url.pathname === "/telegram") {
+      const secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token") || "";
+      if (env.TELEGRAM_WEBHOOK_SECRET && secret !== env.TELEGRAM_WEBHOOK_SECRET) {
+        return new Response("forbidden", { status: 403 });
+      }
+      try {
+        const update = await request.json();
+        await handleTelegram(env, update);
+      } catch (err) {
+        console.log("tg", String(err));
+      }
+      return new Response("ok");
+    }
+
     const origin = request.headers.get("Origin") || "";
     const headers = corsHeaders(origin);
 
