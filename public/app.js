@@ -219,10 +219,19 @@ function reportEvent(event, extra) {
     lang: document.documentElement.lang || "",
     ...(extra || {}),
   });
-  try {
-    if (navigator.sendBeacon && navigator.sendBeacon(EVENTS_URL, payload)) return;
-  } catch {}
-  fetch(EVENTS_URL, { method: "POST", body: payload, keepalive: true, mode: "cors" }).catch(() => {});
+  const send = () =>
+    fetch(EVENTS_URL, {
+      method: "POST",
+      body: payload,
+      keepalive: true,
+      mode: "cors",
+      headers: { "content-type": "text/plain" },
+    });
+  send().catch(() => {
+    try {
+      navigator.sendBeacon(EVENTS_URL, payload);
+    } catch {}
+  });
 }
 
 let ctaClickReported = false;
