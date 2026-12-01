@@ -232,10 +232,29 @@ function reportCtaClick() {
   reportEvent("telegram_click", { click_ms: Math.max(0, Math.round(performance.now())) });
 }
 
-function reportVisit() {
+function pageLoadMs() {
+  const now = Math.round(performance.now());
   const nav = performance.getEntriesByType("navigation")[0];
-  const loadMs = nav ? nav.duration : performance.now();
-  reportEvent("visit", { load_ms: Math.round(loadMs) });
+  if (nav) {
+    const end = nav.loadEventEnd || nav.domComplete || 0;
+    const fromNav = end > 0 ? end - (nav.startTime || 0) : nav.duration;
+    if (fromNav >= 1) return Math.round(fromNav);
+  }
+  return now >= 1 ? now : null;
+}
+
+const LAST_VISIT_KEY = "shiva.lastVisitAt";
+
+function reportVisit() {
+  window.setTimeout(() => {
+    try {
+      const prev = Number(localStorage.getItem(LAST_VISIT_KEY) || 0);
+      if (Date.now() - prev < 5000) return;
+      localStorage.setItem(LAST_VISIT_KEY, String(Date.now()));
+    } catch {}
+    const loadMs = pageLoadMs();
+    reportEvent("visit", loadMs != null ? { load_ms: loadMs } : {});
+  }, 80);
 }
 
 if (document.readyState === "complete") reportVisit();
